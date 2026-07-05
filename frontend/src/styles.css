@@ -1,0 +1,150 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: #f5f6fa;
+  color: #2c3e50;
+}
+.container {
+  max-width: 1000px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+h1 {
+  font-size: 1.7rem;
+}
+h2 {
+  font-size: 1.3rem;
+}
+
+/* Cards / paneles */
+.card {
+  background: #fff;
+  border: 1px solid #e1e5ea;
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+/* Formularios */
+.form {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.form label {
+  display: block;
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.form input,
+.form select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+/* Botones */
+.btn {
+  display: inline-block;
+  background: #2980b9;
+  color: #fff;
+  border: none;
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.btn:hover {
+  background: #216a94;
+}
+.btn:disabled {
+  background: #9bb8cc;
+  cursor: not-allowed;
+}
+.btn-danger {
+  background: #c0392b;
+}
+.btn-danger:hover {
+  background: #99271b;
+}
+.btn-block {
+  width: 100%;
+}
+
+/* Tablas */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+th,
+td {
+  border: 1px solid #e1e5ea;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  font-size: 0.92rem;
+}
+th {
+  background: #34495e;
+  color: #fff;
+}
+
+/* Mensajes */
+.msg {
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+  margin: 0.75rem 0;
+  font-size: 0.92rem;
+}
+.msg.ok {
+  background: #e8f8f0;
+  color: #1e824c;
+  border: 1px solid #b7e4c7;
+}
+.msg.err {
+  background: #fdecea;
+  color: #c0392b;
+  border: 1px solid #f5c6cb;
+}
+
+.muted {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+}
+.price {
+  color: #2980b9;
+  font-weight: 700;
+}
+.actions {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Barra de espacio (archivos) */
+.bar {
+  height: 14px;
+  background: #e1e5ea;
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: #27ae60;
+}

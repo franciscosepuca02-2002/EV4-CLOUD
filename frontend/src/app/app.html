@@ -1,0 +1,20 @@
+<nav class="navbar">
+  <a routerLink="/" class="brand">🛒 Ventas Online</a>
+  <div class="links">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Catálogo</a>
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/carrito" routerLinkActive="active">Carrito</a>
+      <a routerLink="/archivos" routerLinkActive="active">Archivos</a>
+      <a routerLink="/mis-compras" routerLinkActive="active">Mis compras</a>
+      <span class="user">Hola, {{ auth.nombre() }}</span>
+      <button class="btn-link" (click)="cerrar()">Salir</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Ingresar</a>
+      <a routerLink="/registro" routerLinkActive="active">Registrarse</a>
+    }
+  </div>
+</nav>
+
+<main class="container">
+  <router-outlet />
+</main>
