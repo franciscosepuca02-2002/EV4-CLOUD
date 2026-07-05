@@ -19,14 +19,22 @@ import { ApiService } from '../services/api';
           <a class="btn" routerLink="/mis-compras">Ver mis compras</a>
         </div>
       } @else {
+        <div class="msg ok" style="text-align:left">
+          <strong>💳 Datos de prueba (Mercado Pago sandbox)</strong><br />
+          Titular: <code>APRO</code> (aprueba el pago) · Tarjeta: <code>5031 7557 3453 0604</code><br />
+          Venc.: <code>11 / 2030</code> · CVV: <code>123</code>
+          <button type="button" class="btn" style="margin-top:.5rem" (click)="rellenarPrueba()">
+            Rellenar datos de prueba
+          </button>
+        </div>
         <label>Nombre del titular</label>
-        <input [(ngModel)]="nombre_titular" />
+        <input [(ngModel)]="nombre_titular" placeholder="APRO" />
         <label>Número de tarjeta</label>
-        <input [(ngModel)]="numero_tarjeta" maxlength="16" placeholder="4111111111111111" />
+        <input [(ngModel)]="numero_tarjeta" maxlength="16" placeholder="5031755734530604" />
         <label>Mes venc.</label>
-        <input type="number" [(ngModel)]="mes_vencimiento" min="1" max="12" placeholder="12" />
+        <input type="number" [(ngModel)]="mes_vencimiento" min="1" max="12" placeholder="11" />
         <label>Año venc.</label>
-        <input type="number" [(ngModel)]="anio_vencimiento" placeholder="2027" />
+        <input type="number" [(ngModel)]="anio_vencimiento" placeholder="2030" />
         <label>CVV</label>
         <input [(ngModel)]="cvv" maxlength="4" placeholder="123" />
         <div class="actions">
@@ -51,6 +59,14 @@ export class Pago {
   error = signal('');
   ok = signal('');
   procesando = signal(false);
+
+  rellenarPrueba() {
+    this.nombre_titular = 'APRO';
+    this.numero_tarjeta = '5031755734530604';
+    this.mes_vencimiento = 11;
+    this.anio_vencimiento = 2030;
+    this.cvv = '123';
+  }
 
   pagar() {
     this.error.set('');
