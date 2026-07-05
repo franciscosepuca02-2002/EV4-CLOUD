@@ -58,21 +58,7 @@ jobs:
             --service ${{ matrix.servicio }}-svc \
             --force-new-deployment
 
-  # 3) Redespliega el microservicio de notificaciones en la EC2 (por SSH)
-  deploy-ec2-notificaciones:
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ec2-user
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            REG=${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-2.amazonaws.com
-            aws ecr get-login-password --region us-east-2 | sudo docker login --username AWS --password-stdin $REG
-            sudo docker pull $REG/notificaciones:latest
-            sudo docker stop notificaciones || true
-            sudo docker rm notificaciones || true
-            sudo docker run -d --name notificaciones -p 8000:8000 --env-file /home/ec2-user/notif.env $REG/notificaciones:latest
+  # 3) Notificaciones (EC2): la imagen SÍ se construye/publica arriba (job build-and-push),
+  #    pero el redespliegue por SSH se hace MANUALMENTE (guía §7.2), porque el notif-sg
+  #    solo permite SSH desde la IP del equipo, no desde los runners de GitHub Actions.
+  #    Para redesplegar notificaciones: SSH a la EC2 → docker pull + docker run (ver §7.2 / §10.3).
