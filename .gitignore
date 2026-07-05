@@ -1,0 +1,26 @@
+# Secretos / entornos
+.env
+*/.env
+!**/.env.example
+Datos Importantes.txt
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.db
+ventas.db
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

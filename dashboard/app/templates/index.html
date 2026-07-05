@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de Monitoreo — Evaluación 4</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: #eef1f6; color: #2c3e50; }
+    header { background: #2c3e50; color: #fff; padding: 1rem 2rem; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    .container { padding: 1.5rem 2rem; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 1.5rem; }
+    .card { background: #fff; border-radius: 10px; padding: 12px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 130px; }
+    .card .num { font-size: 1.6rem; font-weight: bold; color: #2980b9; }
+    .card .lbl { font-size: .8rem; color: #7f8c8d; text-transform: capitalize; }
+    .filtros { background: #fff; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .filtros label { margin-right: 1rem; font-size: .9rem; }
+    select, input { padding: 6px 8px; border: 1px solid #ccc; border-radius: 6px; }
+    button { background: #2980b9; color: #fff; border: none; padding: 7px 16px; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #2471a3; }
+    a.reset { margin-left: .5rem; font-size: .85rem; color: #7f8c8d; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    th, td { border-bottom: 1px solid #ecf0f1; padding: 10px 12px; font-size: .88rem; text-align: left; }
+    th { background: #34495e; color: #fff; }
+    tr:hover { background: #f8f9fb; }
+    .badge { padding: 3px 9px; border-radius: 12px; font-size: .75rem; color: #fff; background: #3498db; white-space: nowrap; }
+    .tipo-error { background: #e74c3c; } .tipo-pago { background: #27ae60; }
+    .tipo-compra { background: #8e44ad; } .tipo-accion_admin { background: #d35400; }
+    .error { background: #fdecea; color: #c0392b; padding: 1rem; border-radius: 8px; }
+    .empty { text-align: center; color: #95a5a6; padding: 2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📊 Dashboard de Auditoría y Monitoreo — Sistema de Ventas Online</h1>
+  </header>
+  <div class="container">
+
+    {% if error %}
+      <div class="error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <div class="cards">
+      <div class="card">
+        <div class="num">{{ total }}</div>
+        <div class="lbl">Eventos mostrados</div>
+      </div>
+      {% for t, n in estadisticas.items() %}
+      <div class="card">
+        <div class="num">{{ n }}</div>
+        <div class="lbl">{{ t.replace('_', ' ') }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <form class="filtros" method="get">
+      <label>Tipo de evento:
+        <select name="tipo">
+          <option value="">— Todos —</option>
+          {% for t in tipos %}
+          <option value="{{ t }}" {% if t == tipo_sel %}selected{% endif %}>{{ t.replace('_', ' ') }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Usuario:
+        <input name="usuario" value="{{ usuario_sel }}" placeholder="correo@ejemplo.com">
+      </label>
+      <button type="submit">Filtrar</button>
+      <a class="reset" href="/">Limpiar</a>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha y hora (UTC)</th>
+          <th>Usuario</th>
+          <th>Tipo de evento</th>
+          <th>Descripción</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in eventos %}
+        <tr>
+          <td>{{ e.timestamp }}</td>
+          <td>{{ e.usuario }}</td>
+          <td><span class="badge tipo-{{ e.tipo_evento }}">{{ e.tipo_evento }}</span></td>
+          <td>{{ e.descripcion }}</td>
+          <td>{{ e.ip }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">No hay eventos registrados aún.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+</body>
+</html>

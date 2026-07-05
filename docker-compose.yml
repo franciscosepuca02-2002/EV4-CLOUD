@@ -1,0 +1,81 @@
+# Pruebas locales de todos los microservicios.
+# 1. Copia .env.example a .env y completa tus credenciales.
+# 2. docker compose up --build
+#
+# Puertos locales:
+#   backend        -> http://localhost:8001/docs
+#   pagos          -> http://localhost:8002/docs
+#   auditoria      -> http://localhost:8003/docs
+#   dashboard      -> http://localhost:8004
+#   notificaciones -> http://localhost:8005/docs
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ventas
+      POSTGRES_PASSWORD: ventas
+      POSTGRES_DB: ventas
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "8001:8000"
+    environment:
+      DATABASE_URL: postgresql://ventas:ventas@db:5432/ventas
+      SECRET_KEY: clave-local-de-pruebas
+      AUDITORIA_URL: http://auditoria:8000
+      PAGOS_URL: http://pagos:8002
+      NOTIF_URL: http://notificaciones:8000
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME}
+      AWS_REGION: ${AWS_REGION:-us-east-2}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+    depends_on:
+      - db
+      - auditoria
+
+  pagos:
+    build: ./pagos
+    ports:
+      - "8002:8002"
+    environment:
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN}
+      MP_PUBLIC_KEY: ${MP_PUBLIC_KEY}
+
+  auditoria:
+    build: ./auditoria
+    ports:
+      - "8003:8000"
+    environment:
+      AWS_REGION: ${AWS_REGION:-us-east-2}
+      DDB_TABLE: ${DDB_TABLE:-AuditoriaEventos}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "8004:8000"
+    environment:
+      AUDITORIA_URL: http://auditoria:8000
+    depends_on:
+      - auditoria
+
+  notificaciones:
+    build: ./notificaciones
+    ports:
+      - "8005:8000"
+    environment:
+      GMAIL_USER: ${GMAIL_USER}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER}
+      TWILIO_WHATSAPP_NUMBER: ${TWILIO_WHATSAPP_NUMBER}
+
+volumes:
+  pgdata:

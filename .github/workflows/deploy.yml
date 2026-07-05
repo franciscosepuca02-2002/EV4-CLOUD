@@ -1,0 +1,78 @@
+name: CI/CD - Ventas Online (EV4)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-2
+
+jobs:
+  # 1) Construye y publica todas las imágenes en ECR
+  build-and-push:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        servicio: [backend, pagos, auditoria, dashboard, notificaciones]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & push
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          docker build -t "$REGISTRY/${{ matrix.servicio }}:latest" ./${{ matrix.servicio }}
+          docker push "$REGISTRY/${{ matrix.servicio }}:latest"
+
+  # 2) Redespliega los servicios que corren en ECS Fargate
+  deploy-ecs:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        servicio: [backend, pagos, auditoria, dashboard]
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Force new deployment
+        run: |
+          aws ecs update-service \
+            --cluster ventas-cluster \
+            --service ${{ matrix.servicio }}-svc \
+            --force-new-deployment
+
+  # 3) Redespliega el microservicio de notificaciones en la EC2 (por SSH)
+  deploy-ec2-notificaciones:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ec2-user
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            REG=${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-2.amazonaws.com
+            aws ecr get-login-password --region us-east-2 | sudo docker login --username AWS --password-stdin $REG
+            sudo docker pull $REG/notificaciones:latest
+            sudo docker stop notificaciones || true
+            sudo docker rm notificaciones || true
+            sudo docker run -d --name notificaciones -p 8000:8000 --env-file /home/ec2-user/notif.env $REG/notificaciones:latest
