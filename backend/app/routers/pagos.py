@@ -8,7 +8,7 @@ from app import audit
 from app.auth import usuario_actual
 from app.clients import enviar_email, procesar_pago_directo
 from app.database import get_db
-from app.models import Orden, Transaccion, Usuario
+from app.models import ItemOrden, Orden, Transaccion, Usuario
 from app.schemas import PagoTarjetaIn
 
 router = APIRouter(prefix="/pagos", tags=["pagos"])
@@ -55,17 +55,24 @@ async def pagar_con_tarjeta(
     orden.estado = "PAGADA" if estado == "PAGADO" else "RECHAZADA" if estado == "RECHAZADO" else orden.estado
     db.commit()
 
-    # Correo de confirmación de pago
+    # Correo con el DETALLE de la compra + estado del pago (se envía aquí, tras pagar)
+    items = db.query(ItemOrden).filter(ItemOrden.orden_id == orden.id).all()
+    detalle_html = "".join(
+        f"<li>{it.cantidad} x {it.nombre_producto} — ${it.precio_unitario:,.0f}</li>" for it in items
+    )
     await enviar_email(
         destinatario=usuario.email,
-        asunto=f"Estado de pago — Orden #{orden.id}",
+        asunto=f"Detalle y pago de tu compra #{orden.id}",
         cuerpo_html=f"""
-            <h2>Comprobante de pago</h2>
-            <p><b>Identificador de transacción:</b> {id_pago_externo or 'N/A'}</p>
-            <p><b>Estado del pago:</b> {estado}</p>
+            <h2>Gracias por tu compra, {usuario.nombre}</h2>
+            <p><b>Pedido:</b> #{orden.id}</p>
             <p><b>Fecha:</b> {datetime.utcnow().strftime('%d-%m-%Y %H:%M')} UTC</p>
-            <p><b>Monto:</b> ${orden.total:,.0f}</p>
-            <p><b>Resumen:</b> Orden #{orden.id}</p>
+            <p><b>Productos:</b></p>
+            <ul>{detalle_html}</ul>
+            <p><b>Total:</b> ${orden.total:,.0f}</p>
+            <hr>
+            <p><b>Estado del pago:</b> {estado}</p>
+            <p><b>Identificador de transacción:</b> {id_pago_externo or 'N/A'}</p>
         """,
     )
     await audit.registrar(

@@ -1,12 +1,10 @@
-"""Checkout: convierte el carrito en una orden y notifica por correo."""
-from datetime import datetime
-
+"""Checkout: convierte el carrito en una orden. El correo de detalle se envía
+al confirmarse el pago (ver pagos.py), no aquí."""
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from app import audit
 from app.auth import usuario_actual
-from app.clients import enviar_email
 from app.database import get_db
 from app.models import ItemCarrito, ItemOrden, Orden, Usuario
 from app.schemas import OrdenOut
@@ -25,7 +23,6 @@ async def checkout(request: Request, usuario: Usuario = Depends(usuario_actual),
     db.add(orden)
     db.flush()  # obtener orden.id
 
-    detalle_html = ""
     for it in items:
         db.add(
             ItemOrden(
@@ -36,25 +33,13 @@ async def checkout(request: Request, usuario: Usuario = Depends(usuario_actual),
                 cantidad=it.cantidad,
             )
         )
-        detalle_html += f"<li>{it.cantidad} x {it.producto.nombre} — ${it.producto.precio:,.0f}</li>"
         db.delete(it)  # vaciar carrito
 
     db.commit()
     db.refresh(orden)
 
-    # Correo con el detalle de la compra
-    await enviar_email(
-        destinatario=usuario.email,
-        asunto=f"Detalle de tu compra #{orden.id}",
-        cuerpo_html=f"""
-            <h2>Gracias por tu compra, {usuario.nombre}</h2>
-            <p><b>Número de compra:</b> {orden.id}</p>
-            <p><b>Fecha:</b> {datetime.utcnow().strftime('%d-%m-%Y %H:%M')} UTC</p>
-            <p><b>Productos:</b></p>
-            <ul>{detalle_html}</ul>
-            <p><b>Total:</b> ${orden.total:,.0f}</p>
-        """,
-    )
+    # NO se envía correo aquí: el detalle de la compra se manda al confirmarse
+    # el pago (pagos.py). Aquí solo se registra el evento de auditoría.
     await audit.registrar(
         "compra", usuario.email, f"Compra #{orden.id} creada por ${orden.total:,.0f}",
         request.client.host if request.client else "N/A",
