@@ -1,5 +1,6 @@
 # Documentación Técnica — Sistema de Ventas Online + Auditoría (Evaluación 4)
 
+
 > Plataforma de e-commerce en microservicios sobre AWS, con módulo de auditoría y monitoreo en tiempo real, dominio propio con HTTPS y CI/CD automatizado.
 >
 > **Región AWS:** `us-east-2` (Ohio) · **Excepción:** el certificado de CloudFront vive en `us-east-1`.
